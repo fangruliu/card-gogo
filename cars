@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的聰明刷卡與記帳小幫手 — 曜黑奢華版 V13 (動態帳期大腦版)</title>
+    <style>
+        :root {
+            --bg-color: #121214; 
+            --text-color: #E3E2E6; 
+            --primary-accent: #C5A880; 
+            --card-bg: #1E1E22; 
+            --border-color: #2D2D34; 
+            --success-color: #9BB097; 
+            --alert-color: #D69A9A; 
+            --text-muted: #959086; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+            color: var(--text-color);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 740px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            color: #FFFFFF;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid var(--primary-accent);
+            color: #FFFFFF;
+            letter-spacing: 0.5px;
+        }
+
+        .search-box {
+            background-color: #161619;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-field {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field.amount {
+            flex: 1;
+        }
+
+        label {
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--primary-accent);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: #FFFFFF;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(197, 168, 128, 0.15);
+        }
+
+        .results-container {
+            margin-bottom: 30px;
+        }
+
+        .best-card-badge {
+            background: linear-gradient(145deg, #252320, #1E1E22);
+            border: 1px solid var(--primary-accent);
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .best-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--success-color);
+            color: #121214;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+        }
+
+        .reward-rate {
+            font-size: 1.6rem;
+            color: var(--success-color);
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .condition-note {
+            font-size: 0.85rem;
+            color: #B3AE9F;
+            line-height: 1.6;
+        }
+
+        .card-inner-comparer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(255,255,255,0.12);
+            font-size: 0.78rem;
+            color: #9C978D;
+            line-height: 1.5;
+        }
+
+        .other-cards-list {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .other-cards-list th, .other-cards-list td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .other-cards-list th {
+            color: var(--primary-accent);
+            font-weight: 500;
+            background-color: #161619;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .other-cards-list td strong { color: #FFFFFF; }
+
+        .dashboard {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 25px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .dash-card {
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 8px;
+            background-color: #161619;
+        }
+
+        .dash-card h4 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .dash-card .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #FFFFFF;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: #141416;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-item span { color: #B3AEA5; line-height: 1.4; }
+        .history-item strong { color: var(--success-color); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #3A3A42; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>智慧消費回饋決策大腦</h1>
+        <p>優化每一筆刷卡策略 · V13 各家信用卡精準動態走期版</p>
+    </header>
+
+    <div class="search-box">
+        <div class="input-group">
+            <div class="input-field">
+                <label for="storeInput">輸入消費店家、KTV、影音、或欲使用的行動支付</label>
+                <input type="text" id="storeInput" placeholder="例如：kkday、Disney+、好樂迪、全家、LINE Pay..." oninput="calculateBestCard()">
+            </div>
+            <div class="input-field amount">
+                <label for="amountInput">預估金額 (NTD)</label>
+                <input type="number" id="amountInput" value="500" min="1" oninput="calculateBestCard()">
+            </div>
+        </div>
+        
+        <div class="input-field" style="margin-top: 10px;">
+            <label for="unicardMode" style="color: var(--success-color);">⚙️ 設定你目前的玉山 Unicard 方案狀態</label>
+            <select id="unicardMode" onchange="calculateBestCard()">
+                <option value="3.5">任意選方案 (常態自選 8 家特店，享 3.5% 回饋) 🌟 推薦設定</option>
+                <option value="3.0">簡單選方案 (免門檻，全百大特店常態 3.0% 回饋)</option>
+                <option value="4.5">UP選方案 (滿額或付費訂閱特權，享 4.5% 回饋)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="results-container">
+        <h3 class="section-title">最優刷卡建議</h3>
+        <div id="bestCardArea"></div>
+
+        <h3 class="section-title" style="margin-top: 25px;">其他卡片回饋排行</h3>
+        <table class="other-cards-list">
+            <thead>
+                <tr>
+                    <th>卡片名稱</th>
+                    <th>預估回饋率</th>
+                    <th>預計賺得</th>
+                </tr>
+            </thead>
+            <tbody id="otherCardsArea"></tbody>
+        </table>
+    </div>
+
+    <div class="dashboard">
+        <h3 class="section-title">本月控卡儀表板</h3>
+        <button class="clear-btn" style="background: none; border: none; color: var(--alert-color); font-size: 0.8rem; cursor: pointer; float: right; margin-top: -25px;" onclick="clearLogs()">重置所有紀錄</button>
+        <div class="dashboard-grid">
+            <div class="dash-card">
+                <h4>總流水累計消費 (不分期)</h4>
+                <div class="value" id="totalSpendText">NT$ 0</div>
+            </div>
+            <div class="dash-card">
+                <h4>總流水已賺回饋效益</h4>
+                <div class="value" id="totalRewardText" style="color: var(--success-color);">$ 0</div>
+            </div>
+        </div>
+        <h4 style="font-size: 0.85rem; margin-bottom: 8px; color: var(--primary-accent); letter-spacing: 0.5px;">流水記帳歷史 (LocalStorage · 已連動獨立帳期走期)</h4>
+        <div class="history-list" id="historyListArea"></div>
+    </div>
+</div>
+
+<script>
+    // ⏱️ 2026 最新官方結帳走期推算核心引擎 (核心升級)
+    const BILL_CLOSING_DAYS = {
+        "玉山銀行": 3,
+        "新光銀行": 2,
+        "國泰世華": 27,
+        "星展銀行": 26,
+        "永豐銀行": 18,
+        "聯邦銀行": 12,
+        "華南銀行": 7
+    };
+
+    // 取得給定日期所屬的該銀行「帳單週期的起止範圍與獨一無二的期碼」
+    function getBillCycleInfo(bankName, dateObj) {
+        const closingDay = BILL_CLOSING_DAYS[bankName] || 30; // 預設月底
+        let year = dateObj.getFullYear();
+        let month = dateObj.getMonth(); // 0-11
+        let day = dateObj.getDate();
+
+        let cycleStart, cycleEnd, cycleId;
+
+        if (day <= closingDay) {
+            // 當期帳單起點在「上個月的結帳日+1天」，終點在「這個月的結帳日」
+            cycleStart = new Date(year, month - 1, closingDay + 1);
+            cycleEnd = new Date(year, month, closingDay);
+            // 建立唯一期標籤，例如 202606 代表 2026年6月份結帳的帳單
+            cycleId = `${year}${String(month + 1).padStart(2, '0')}`;
+        } else {
+            // 當期帳單起點在「這個月的結帳日+1天」，終點在「下個月的結帳日」
+            cycleStart = new Date(year, month, closingDay + 1);
+            cycleEnd = new Date(year, month + 1, closingDay);
+            cycleId = `${month === 11 ? year + 1 : year}${String((month + 2) > 12 ? 1 : (month + 2)).padStart(2, '0')}`;
+        }
+        return {
+            id: cycleId,
+            rangeStr: `${cycleStart.getMonth()+1}/${cycleStart.getDate()}~${cycleEnd.getMonth()+1}/${cycleEnd.getDate()}`
+        };
+    }
+
+    function cleanString(str) {
+        return str.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
+    }
+
+    function getContextTags(store) {
+        const raw = store.toLowerCase();
+        const s = cleanString(store);
+        let tags = [s];
+
+        if (["好樂迪", "錢櫃", "ktv", "星聚點", "享溫馨"].some(k => raw.includes(k))) {
+            tags.push("ktv", "餐飲", "娛樂", "linepay", "街口支付", "樂饗購");
+        }
+        if (["星巴克", "starbucks", "路易莎", "louisa", "cama"].some(k => raw.includes(k))) {
+            tags.push("餐飲", "咖啡", "星巴克", "linepay", "街口支付", "樂饗購");
+        }
+        if (["disney", "迪士尼", "串流", "netflix", "spotify"].some(k => raw.includes(k))) {
+            tags.push("disney", "玩數位", "影音串流", "網購");
+        }
+        if (["支付", "pay", "街口", "line", "悠遊付", "全支付", "apple", "google"].some(k => raw.includes(k))) {
+            tags.push("行動支付", "網購", "全支付");
+        }
+        if (["台塑", "台塑家", "台塑生醫", "台塑石油", "台亞"].some(k => raw.includes(k))) {
+            tags.push("台塑", "台塑家", "中油", "加油", "集精選");
+        }
+        return tags;
+    }
+
+    const cubeConfig = {
+        playDigital: ["蝦皮購物", "momo購物網", "pchome", "小樹購", "淘寶", "天貓", "coupang", "酷澎", "yahoo", "博客來", "disney", "disney+", "netflix", "spotify", "youtube", "premium", "appstore", "googleplay", "chatgpt", "claude", "gemini", "canva", "nintendo", "playstation", "xbox", "買動漫"],
+        goTravel: ["高鐵", "台鐵", "臺鐵", "華航", "長榮航空", "星宇航空", "台灣虎航", "日航", "國泰航空", "全日空", "ana", "新加坡航空", "阿聯酋", "酷航", "樂桃", "kkday", "klook", "agoda", "booking", "tripcom", "hotels", "expedia", "airbnb", "eztravel", "易遊網", "雄獅旅遊", "可樂旅遊", "東南旅遊", "吉帝", "五福", "鳳凰", "irent", "和運租車", "格上租車", "中租", "suica", "pasmo", "icoca", "日本實體", "國外實體", "海外實體", "韓國實體", "泰國實體"],
+        eatEnjoy: ["新光三越", "sogo", "遠東百貨", "遠百", "微風", "誠品", "巨城", "漢神", "taipei101", "華泰名品城", "三井outlet", "lalaport", "美麗華", "大江", "台茂", "環球購物中心", "義大", "尚順", "中友", "機車麻吉", "車麻吉", "星巴克", "麥當勞", "肯德基", "必勝客", "摩斯", "達美樂", "漢堡王", "subway", "ubereats", "foodpanda", "王品", "饗賓", "旭集", "饗饗", "欣葉", "瓦城", "新馬辣", "馬辣", "海底撈", "屋馬", "碳佐麻里", "乾杯", "茶六", "輕井澤", "好樂迪", "錢櫃", "星聚點", "享溫馨", "vieshow", "威秀", "國賓", "秀泰", "美麗華影城", "屈臣氏", "康是美", "寶雅", "日藥本舖", "松本清", "tomods"],
+        setSelect: ["711", "seven", "統一超商", "全家", "全聯", "全聯福利中心", "家樂福", "中油", "台灣中油", "台亞", "台亞石油", "台塑", "台塑家", "台塑生醫", "evoasis", "upower", "u-power", "gogoro", "isun", "特力屋", "hola", "ikea", "迪卡儂", "大潤發"],
+        childFun: ["玩具反斗城", "鼎美玩具", "麗嬰國際", "樂高直營店", "lego", "大樹藥局", "丁丁藥局", "佑全藥局", "杏一醫療", "維康", "麗嬰房", "奇哥", "媽媽餵", "mamaway", "愛世界", "玩具e哥"]
+    };
+
+    const unicardMatches = ["711", "seven", "統一超商", "全家", "linepay", "街口支付", "悠遊付", "全盈", "全支付", "中油", "台鐵", "高鐵", "uber", "yoxi", "新光三越", "遠東百貨", "遠百", "sogo", "巨城", "微風", "taipei101", "京站", "誠品", "三井outlet", "lalaport", "ubereats", "foodpanda", "王品", "饗賓", "瓦城", "華航", "長榮", "星宇", "虎航", "tripcom", "booking", "hotels", "kkday", "klook", "agoda", "apple", "小米", "mi", "xiaomi", "全國電子", "燦坤", "迪卡儂", "家樂福", "屈臣氏", "特力屋", "uniqlo", "net", "大樹藥局", "康是美", "momo", "蝦皮", "淘寶", "酷澎", "coupang", "disney", "netflix", "spotify", "全支付", "好樂迪", "錢櫃"];
+
+    const sinopacMatches = ["suica", "pasmo", "icoca", "大國藥妝", "sugi", "藥妝", "rakuten", "樂天", "mercari", "amazon", "亞馬遜", "iherb", "selfridge", "ebay", "淘寶", "gmarket", "olive young", "航空", "華航", "長榮", "星宇", "虎航", "旅行社", "booking", "agoda", "hotels", "expedia", "tripcom", "airbnb", "klook", "kkday", "trivago", "asiayo", "海外實體", "日本實體"];
+
+    function generateUnicardCompareText(is特店) {
+        if (!is特店) return `<div class="card-inner-comparer">💡 Unicard 常態對照：全方案非特店一律為國內 1.0% / 國外 2.0% 無上限。</div>`;
+        return `
+            <div class="card-inner-comparer">
+                🔮 <strong>玉山 Unicard 權益全方案動態對照：</strong><br>
+                • <strong>簡單選 3.0%</strong> (免門檻，加碼上限每期 500 點)<br>
+                • <strong>任意選 3.5%</strong> (免門檻，加碼上限每期 500 點)<br>
+                • <span style="color: var(--primary-accent); font-weight: 500;"><strong>UP選 4.5%</strong></span> (上期刷滿 3 萬或月付 99 點訂閱)
+            </div>
+        `;
+    }
+
+    function generateSinoPacCompareText(is精選) {
+        if (!is精選) return `<div class="card-inner-comparer">💡 幣倍卡常態對照（非精選）：大戶Level 2國內 2%/國外 3%；懂匯Level 1國內 1%/國外 2% 無上限。</div>`;
+        return `
+            <div class="card-inner-comparer">
+                🛡️ <strong>永豐 幣倍卡 2026 官網精選通路分級對照：</strong><br>
+                • <strong>懂匯 Level 1 最多 6.0% 回饋</strong>：精選加碼 4% 的每期**帳單上限為 300 元** (可刷 $10,000)<br>
+                • <span style="color: var(--primary-accent); font-weight: 500;"><strong>超匯 Level 2 最高 7.0% 回饋</strong></span>：精選加碼 4% 的每期**帳單上限放大至 800 元** (可刷 $20,000)
+            </div>
+        `;
+    }
+
+    const cardsConfig = [
+        {
+            name: "永豐 幣倍卡 (超匯 Level 2)",
+            bankGroup: "永豐銀行",
+            baseDomestic: 2.0, baseForeign: 3.0,
+            getRate: (tags, amt, used) => {
+                const isSelected = tags.some(t => sinopacMatches.some(m => t.includes(cleanString(m))));
+                if (isSelected) return (used.sinopac_l2_selected_reward < 800) ? 7.0 : 3.0;
+                return tags.some(t => isForeignStoreTag(t)) ? 3.0 : 2.0;
+            },
+            getCustomNote: (tags) => {
+                const isSelected = tags.some(t => sinopacMatches.some(m => t.includes(cleanString(m))));
+                return "大戶 Level 2 常態判定。官方精選通路（海外實體/網購、三大交通卡、航空訂房）享 7% 優惠。" + generateSinoPacCompareText(isSelected);
+            },
+            rewardType: "現金回饋"
+        },
+        {
+            name: "永豐 幣倍卡 (懂匯 Level 1)",
+            bankGroup: "永豐銀行",
+            baseDomestic: 1.0, baseForeign: 2.0,
+            getRate: (tags, amt, used) => {
+                const isSelected = tags.some(t => sinopacMatches.some(m => t.includes(cleanString(m))));
+                if (isSelected) return (used.sinopac_l1_selected_reward < 300) ? 6.0 : 2.0;
+                return tags.some(t => isForeignStoreTag(t)) ? 2.0 : 1.0;
+            },
+            getCustomNote: (tags) => {
+                const isSelected = tags.some(t => sinopacMatches.some(m => t.includes(cleanString(m))));
+                return "一般懂匯 Level 1 判定。外幣存款未滿 10 萬元，精選通路享 6% 優惠。" + generateSinoPacCompareText(isSelected);
+            },
+            rewardType: "現金回饋"
+        },
+        {
+            name: "玉山 Unicard",
+            bankGroup: "玉山銀行",
+            baseDomestic: 1.0, baseForeign: 2.0,
+            getRate: (tags, amt, used) => {
+                const modeRate = parseFloat(document.getElementById('unicardMode').value) || 3.5;
+                const isUnicard特店 = tags.some(t => unicardMatches.some(m => t.includes(cleanString(m))));
+                if (isUnicard特店) {
+                    if (modeRate === 3.5 && used.unicard_bonus_reward >= 500) return 1.0;
+                    if (modeRate === 3.0 && used.unicard_bonus_reward >= 500) return 1.0;
+                    return modeRate; 
+                }
+                return tags.some(t => isForeignStoreTag(t)) ? 2.0 : 1.0;
+            },
+            getCustomNote: (tags) => {
+                const isUnicard特店 = tags.some(t => unicardMatches.some(m => t.includes(cleanString(m))));
+                return "採動態方案權益加總。百大特店依據選單狀態提供對應回饋。" + generateUnicardCompareText(isUnicard特店);
+            },
+            rewardType: "玉山 e point"
+        },
+        {
+            name: "國泰世華 CUBE 卡",
+            bankGroup: "國泰世華",
+            baseDomestic: 0.3, baseForeign: 0.3,
+            getRate: (tags, amt, used) => {
+                if (tags.some(t => cubeConfig.playDigital.some(m => t.includes(cleanString(m))))) return 3.3; 
+                if (tags.some(t => cubeConfig.goTravel.some(m => t.includes(cleanString(m))))) return 3.3;  
+                if (tags.some(t => cubeConfig.eatEnjoy.some(m => t.includes(cleanString(m))))) return 3.3;  
+                if (tags.some(t => cubeConfig.childFun.some(m => t.includes(cleanString(m))))) return 3.0;  
+                if (tags.some(t => cubeConfig.setSelect.some(m => t.includes(cleanString(m))))) return 2.0;  
+                return 0.3;
+            },
+            getCustomNote: () => "舊戶Level 2特權。網購影音切【玩數位】、旅遊高鐵切【趣旅行】享 3.3% 小樹點回饋無上限！大額消費與影音串流首選。",
+            rewardType: "小樹點"
+        },
+        {
+            name: "新光 寰宇現金回饋卡",
+            bankGroup: "新光銀行",
+            baseDomestic: 0.6, baseForeign: 2.0,
+            getRate: (tags, amt, used) => {
+                if (tags.some(t => ["711", "全家", "seven", "統一超商", "全聯"].some(m => t.includes(m)))) return 0;
+                const isPay = tags.some(t => ["linepay", "街口支付", "apple", "google", "行動支付"].some(m => t.includes(m)));
+                if (isPay) return (used.skbank_pay_reward < 200) ? 3.0 : 0.6; 
+                return tags.some(t => isForeignStoreTag(t)) ? 2.0 : 0.6;
+            },
+            getCustomNote: () => "指定行動支付（含 LINE Pay/街口/Apple Pay）享 3% 现金回饋（每期加碼上限 200 元，可刷 $8,333）。國外 2% 無上限。超商與全聯排除。",
+            rewardType: "現金回饋"
+        },
+        {
+            name: "玉山 U Bear 信用卡",
+            bankGroup: "玉山銀行",
+            baseDomestic: 1.0, baseForeign: 1.0,
+            getRate: (tags, amt, used) => {
+                if (tags.some(t => ["711", "全家", "seven", "統一超商", "全聯"].some(m => t.includes(m)))) return 0;
+                if (tags.some(t => ["linepay", "街口支付", "蝦皮", "淘寶", "拼多多", "momo", "博客來", "酷澎", "coupang", "外送", "訂房", "disney", "netflix", "spotify", "網購", "行動支付", "全支付"].some(m => t.includes(m)))) {
+                    return (used.ubear_bonus_reward >= 150) ? 1.0 : 3.0;
+                }
+                return tags.some(t => isForeignStoreTag(t)) ? 1.0 : 1.0;
+            },
+            getCustomNote: () => "指定網購與行動支付享 3% 現金回饋（每期加碼上限 150 元，可刷 $7,500）。包含線上影音串流平台。",
+            rewardType: "現金回饋"
+        },
+        {
+            name: "玉山 Pi 拍錢包信用卡",
+            bankGroup: "玉山銀行",
+            baseDomestic: 1.0, baseForeign: 1.0,
+            getRate: (tags, amt, used) => tags.some(t => t.includes("全家")) ? ((used.pi_family_reward >= 100) ? 1.0 : 4.5) : 1.0,
+            getCustomNote: () => "綁定 Pi 拍錢包 App 於全家消費享有 4.5% P幣高回饋（指定加碼每月上限 100 P幣）。",
+            rewardType: "P幣"
+        },
+        {
+            name: "華南 i網購生活卡 (雙星仙子)",
+            bankGroup: "華南銀行",
+            baseDomestic: 0.2, baseForeign: 0.2,
+            getRate: (tags, amt, used) => {
+                if (amt < 300) return 0.2; 
+                if (tags.some(t => ["蝦皮", "淘寶", "拼多多", "kkday", "klook", "agoda", "tripcom", "amazon", "rakuten", "disney", "netflix", "網購", "行動支付"].some(m => t.includes(m)))) {
+                    return (used.hncb_iweb_reward >= 200) ? 0.2 : 2.0;
+                }
+                return 0.2;
+            },
+            getCustomNote: () => "網購與指定行動支付享 2% 回饋（單筆必須滿 300 元才觸發！每期帳單加碼上限 200 元）。",
+            rewardType: "現金回饋"
+        },
+        {
+            name: "富邦 Costco 聯名卡",
+            bankGroup: "富邦銀行", // 採預設月底走期
+            baseDomestic: 1.0, baseForeign: 1.0,
+            getRate: (tags, amt, used) => {
+                if (tags.some(t => t.includes("costco線上") || t.includes("好市多線上"))) return 3.0;
+                if (tags.some(t => t.includes("costco") || t.includes("好市多"))) return 2.0;
+                return 1.0;
+            },
+            getCustomNote: () => "好市多賣場內 2% 無上限、線上購物 3% 無上限。店外消費基本 1%。",
+            rewardType: "好多金"
+        },
+        {
+            name: "聯邦 吉鶴卡",
+            bankGroup: "聯邦銀行",
+            baseDomestic: 1.5, baseForeign: 2.5,
+            getRate: (tags, amt, used) => tags.some(t => t.includes("日本實體")) ? 4.5 : (tags.some(t => isForeignStoreTag(t)) ? 2.5 : 1.5),
+            getCustomNote: () => "國內一般消費一律 1.5% 無上限無腦刷。日本實體店面綁定 Apple Pay 享最高 4.5% 高回饋。",
+            rewardType: "現金回饋"
+        },
+        {
+            name: "星展 eco 永續極簡卡",
+            bankGroup: "星展銀行",
+            baseDomestic: 1.0, baseForeign: 1.0,
+            getRate: (tags, amt, used) => 1.0,
+            getCustomNote: () => "國內外一般消費 1% 無上限。四大便利超商實體或綁行動支付皆同享 1% 回饋不排除。",
+            rewardType: "現金紅利"
+        },
+        {
+            name: "永豐 大戶 Debit 金融卡",
+            bankGroup: "永豐銀行",
+            baseDomestic: 0.6, baseForeign: 1.5,
+            getRate: (tags, amt, used) => tags.some(t => isForeignStoreTag(t)) ? 1.5 : 0.6,
+            getCustomNote: () => "大理石紋簽帳卡。國內一般通路 0.6%、國外一般通路消費享 1.5% 固定回饋無上限。",
+            rewardType: "現金回饋"
+        },
+        {
+            name: "華南 SNY 信用卡",
+            bankGroup: "華南銀行",
+            baseDomestic: 0.6, baseForeign: 0.6,
+            getRate: (tags, amt, used) => 0.6,
+            getCustomNote: () => "當期一般消費滿千享紅利 3 倍（折合約 0.6% 實質回饋）。單筆滿額享 3 期分期 0 利率。",
+            rewardType: "紅利折抵"
+        },
+        {
+            name: "華南 雙子星信用卡",
+            bankGroup: "華南銀行",
+            baseDomestic: 0.5, baseForeign: 0.5,
+            getRate: (tags, amt, used) => 0.5,
+            getCustomNote: () => "國內外常態一般刷卡消費提供基礎 0.5% 回饋，屬傳統基本理財型卡別。",
+            rewardType: "基本回饋"
+        }
+    ];
+
+    function isForeignStoreTag(tag) {
+        return ["淘寶", "拼多多", "agoda", "tripcom", "海外", "日本", "amazon", "suica", "pasmo", "icoca", "rakuten", "mercari", "iherb", "selfridge", "ebay", "gmarket", "booking", "hotels", "expedia", "airbnb", "klook", "kkday"].some(k => tag.includes(k));
+    }
+
+    // ⏱️ 動態走期計算引擎：只加總累計與「當前消費這一天」落在同一個帳單週期的額度
+    function getUsedLimits() {
+        const logs = JSON.parse(localStorage.getItem('card_spend_logs')) || [];
+        const now = new Date(); // 以目前的真實日期 2026年6月為推算基準
+
+        let used = { ubear_bonus_reward: 0, pi_family_reward: 0, sinopac_l1_selected_reward: 0, sinopac_l2_selected_reward: 0, hncb_iweb_reward: 0, skbank_pay_reward: 0, unicard_bonus_reward: 0, totalSpend: 0, totalReward: 0 };
+        
+        logs.forEach(log => {
+            // 累計總流水(無關帳期)
+            used.totalSpend += log.amount;
+            used.totalReward += log.rewardAmt;
+
+            // 🌟 核心防禦：找出這筆歷史紀錄當初的刷卡銀行與帳期期碼
+            const logDate = new Date(log.timestamp || Date.now());
+            const currentCycle = getBillCycleInfo(log.bankGroup, now);
+            const logCycle = getBillCycleInfo(log.bankGroup, logDate);
+
+            // 只有當歷史紀錄的「帳單期編號（例如202606）」跟此時此刻的期編號完全相同，才進行加碼額度的扣除！
+            if (currentCycle.id === logCycle.id) {
+                if (log.cardName.includes("Unicard") && (log.rate === 3.5 || log.rate === 3.0)) {
+                    used.unicard_bonus_reward += (log.amount * (log.rate === 3.5 ? 0.025 : 0.02)); 
+                }
+                if (log.cardName === "新光 寰宇現金回饋卡" && log.rate === 3) used.skbank_pay_reward += (log.amount * 0.024);
+                if (log.cardName === "玉山 紀錄 U Bear 信用卡" || (log.cardName === "玉山 Ｕ Bear 信用卡" && log.rate === 3)) used.ubear_bonus_reward += (log.amount * 0.02);
+                if (log.cardName === "玉山 Pi 拍錢包信用卡" && log.rate === 4.5) used.pi_family_reward += (log.amount * 0.035);
+                if (log.cardName.includes("永豐 幣倍卡 (超匯 Level 2)") && log.rate === 7) used.sinopac_l2_selected_reward += (log.amount * 0.04); 
+                if (log.cardName.includes("永豐 幣倍卡 (懂匯 Level 1)") && log.rate === 6) used.sinopac_l1_selected_reward += (log.amount * 0.04); 
+                if (log.cardName.includes("華南 i網購生活卡") && log.rate === 2) used.hncb_iweb_reward += (log.amount * 0.018);
+            }
+        });
+        return used;
+    }
+
+    function calculateBestCard() {
+        const store = document.getElementById('storeInput').value.trim();
+        const amount = parseFloat(document.getElementById('amountInput').value) || 0;
+        
+        if (!store) {
+            document.getElementById('bestCardArea').innerHTML = "<p style='color:var(--text-muted); font-size:0.9rem;'>請輸入店家名稱、KTV或線上影音串流開始比對...</p>";
+            document.getElementById('otherCardsArea').innerHTML = "<tr><td colspan='3' style='text-align:center; color:var(--text-muted); background-color:#161619;'>等待輸入中</td></tr>";
+            return;
+        }
+
+        const used = getUsedLimits();
+        const contextTags = getContextTags(store); 
+
+        let calculatedCards = cardsConfig.map(card => {
+            const currentRate = card.getRate(contextTags, amount, used);
+            const rewardAmt = Math.round(amount * (currentRate / 100));
+            const customNote = card.getCustomNote ? card.getCustomNote(contextTags) : card.note;
+            return { ...card, currentRate, rewardAmt, customNote };
+        });
+
+        calculatedCards.sort((a, b) => b.currentRate - a.currentRate);
+
+        const best = calculatedCards[0];
+        const currentModeName = document.getElementById('unicardMode').selectedOptions[0].text.split(' ')[0];
+        const displayName = best.name.includes("玉山 Unicard") ? `玉山 Unicard (${currentModeName})` : best.name;
+        
+        // 取得該卡此時此刻對齊的精準官方帳單走期資訊
+        const cycleInfo = getBillCycleInfo(best.bankGroup || "其他", new Date());
+
+        document.getElementById('bestCardArea').innerHTML = `
+            <div class="best-card-badge">
+                <span class="best-tag">回饋最高</span>
+                <div class="card-title">${displayName}</div>
+                <div class="reward-rate">${best.currentRate}% <span style="font-size:0.9rem; font-weight:normal; color:var(--text-color);">(${best.rewardType})</span></div>
+                <div class="condition-note">💰 預估可賺得：<strong style="color:#FFFFFF;">${best.rewardAmt}</strong> 元效益<br>⏱️ 官方獨立帳期判定：目前隸屬 <strong>${best.bankGroup || '一般'} [${cycleInfo.id}期] 走期 (${cycleInfo.rangeStr})</strong><br>💡 大腦防錯解析：成功匹配「${store}」，已自動對齊方案試算！<br>📋 規則與對照提醒：${best.customNote}</div>
+                <button class="log-btn" style="margin-top: 15px; width: 100%; background-color: var(--primary-accent); color: #121214; border: none; padding: 12px; font-size: 0.95rem; border-radius: 6px; cursor: pointer; font-weight: 600;" onclick="logTransaction('${displayName}', '${best.bankGroup}', ${amount}, ${best.currentRate}, ${best.rewardAmt}, '${store}')">確認刷這張，直接納入記帳本</button>
+            </div>
+        `;
+
+        let otherHtml = "";
+        for (let i = 1; i < calculatedCards.length; i++) {
+            const c = calculatedCards[i];
+            const otherDisplayName = c.name.includes("玉山 Unicard") ? `玉山 Unicard (${currentModeName})` : c.name;
+            otherHtml += `
+                <tr>
+                    <td><strong>${otherDisplayName}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${c.customNote}</span></td>
+                    <td style="color:var(--success-color); font-weight:500;">${c.currentRate}%</td>
+                    <td style="color:#FFFFFF;">${c.rewardAmt} 元</td>
+                </tr>
+            `;
+        }
+        document.getElementById('otherCardsArea').innerHTML = otherHtml;
+    }
+
+    function logTransaction(cardName, bankGroup, amount, rate, rewardAmt, store) {
+        const logs = JSON.parse(localStorage.getItem('card_spend_logs')) || [];
+        logs.push({ 
+            id: Date.now(), 
+            timestamp: Date.now(), // 用於紀錄精準歷史日期
+            date: new Date().toLocaleDateString(), 
+            bankGroup, store, cardName, amount, rate, rewardAmt 
+        });
+        localStorage.setItem('card_spend_logs', JSON.stringify(logs));
+        calculateBestCard();
+        renderDashboard();
+        document.getElementById('storeInput').value = "";
+    }
+
+    function renderDashboard() {
+        const used = getUsedLimits();
+        document.getElementById('totalSpendText').innerText = `NT$ ${used.totalSpend.toLocaleString()}`;
+        document.getElementById('totalRewardText').innerText = `$ ${used.totalReward.toLocaleString()}`;
+        
+        const logs = JSON.parse(localStorage.getItem('card_spend_logs')) || [];
+        let historyHtml = "";
+        
+        logs.reverse().forEach(log => {
+            const logDate = new Date(log.timestamp || Date.now());
+            const cycleInfo = getBillCycleInfo(log.bankGroup || "其他", logDate);
+            historyHtml += `
+                <div class="history-item">
+                    <span>📅 ${log.date} - <strong>${log.store}</strong> ➔ [${log.cardName}]<br>
+                    <small style="color: var(--text-muted);">隸屬帳期：${log.bankGroup || '不分'} [${cycleInfo.id}期] (${cycleInfo.rangeStr})</small></span>
+                    <strong style="color:var(--success-color);">+$${log.rewardAmt} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(刷$${log.amount})</span></strong>
+                </div>
+            `;
+        });
+        document.getElementById('historyListArea').innerHTML = logs.length === 0 ? "<div style='padding:15px; color:var(--text-muted); text-align:center;'>目前尚無記帳紀錄</div>" : historyHtml;
+    }
+
+    function clearLogs() {
+        if (confirm("確定要重置本月所有的刷卡消費與記帳紀錄嗎？")) {
+            localStorage.removeItem('card_spend_logs');
+            renderDashboard();
+            calculateBestCard();
+        }
+    }
+
+    renderDashboard();
+</script>
+</body>
+</html>
